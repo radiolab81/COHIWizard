@@ -45,7 +45,7 @@ smisdr_control_port: 5000         # TCP control port; 0 / off: nothing is sent t
 smisdr_iq_ref_clock: 50000000     # *_iq*: DUC reference clock (limits the usable frequency)
 smisdr_sample_rate: auto          # *_raw*: 5 | 10 | 12.5 (MSps) | auto (needs the control port)
 smisdr_format: 8                  # *_raw*: 8 | 816 (8 bit in 16 bit) | 10 | 12 | 14
-smisdr_offset: false              # *_raw*, format 8: unsigned 8 bit (DC offset +128)
+smisdr_offset: false              # *_raw*: unsigned DAC (offset binary): + 2^(bits-1), every format
 smisdr_upconverter_path: ""       # *_raw*: default = smisdr_common/upconverter/ or PATH
 smisdr_limiter: true              # peak limiter in front of the DAC stage (see below)
 smisdr_mode_switch: true          # parlioSDR: switch the mode on the control port (see below)
@@ -55,6 +55,24 @@ smisdr_duc_commands: []           # *_iq*: extra soft-DUC settings, e.g.
 ```
 Invalid values are reported with the key name in the usual error box. The audio settings of the live
 drivers (`audioplaylist`, `audio_mod_index`, `ffmpeg_path` ...) are those of `stemlab_universal`.
+
+## Offset binary (unsigned DAC), RAW modes only
+
+`smisdr_offset: true` makes the host send **unsigned** samples, for DACs that expect offset binary (R2R
+ladders, unsigned DAC inputs). It acts on all formats of `smisdr_raw*` and adds half of the range,
+`2^(bits-1)`, to the signed values (which run from `-(2^(bits-1)-1)` to `+(2^(bits-1)-1)`), so the DAC
+middle is 2^(bits-1) and silence is sent as that value:
+
+| `smisdr_format` | wire format | value range with offset | silence |
+|---|---|---|---|
+| 8 | unsigned 8 bit | 1 .. 255 | 128 |
+| 816 | 16 bit word, 8 bit value | 1 .. 255 | 128 |
+| 10 / 12 / 14 | unsigned 16 bit word, right aligned | 1 .. 2^bits-1 | 512 / 2048 / 8192 |
+
+The I/Q modes (`smisdr_iq*`) are not affected: the in-band signalling always carries 14 bit two's
+complement, and the DUC applies width and offset - the FPGA gateware, or the soft DUC of the ESP32 with
+`duc width 8|16` and `duc offset on|off` (which are kept in the ESP32, or sent with
+`smisdr_duc_commands`).
 
 ## parlioSDR: operating mode on the control port
 

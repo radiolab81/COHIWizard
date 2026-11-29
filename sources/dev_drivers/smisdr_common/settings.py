@@ -10,7 +10,7 @@ COHI-Player-Universal and the key names are the same as in its config_sdr.yaml:
     smisdr_iq_ref_clock:   50000000  # smisdr_iq: reference clock of the DUC gateware in Hz
     smisdr_sample_rate:    auto      # smisdr_raw: output rate 5 / 10 / 12.5 (MSps) or auto
     smisdr_format:         8         # smisdr_raw: 8, 816 (8 bit in 16 bit), 10, 12, 14
-    smisdr_offset:         false     # smisdr_raw: 8 bit unsigned (offset binary)
+    smisdr_offset:         false     # smisdr_raw: unsigned DAC (offset binary): + 2^(bits-1), all formats
     smisdr_upconverter_path: ""      # smisdr_raw: path of cohi_native_upconverter
     smisdr_limiter:        true      # peak limiter in front of the DAC stage (see below)
     smisdr_mode_switch:    true      # parlioSDR: switch the mode on the control port (see below)
@@ -117,7 +117,7 @@ def parse_settings(raw):
             CONFIG_FILE, raw.get("smisdr_format"), protocol.FORMATS))
     out["format"] = fmt
 
-    out["offset"] = bool(raw.get("smisdr_offset", False)) and fmt == protocol.FORMAT_8
+    out["offset"] = bool(raw.get("smisdr_offset", False))      # valid for every smisdr_format
     out["upconverter_path"] = str(raw.get("smisdr_upconverter_path") or "").strip()
 
     limiter = raw.get("smisdr_limiter", True)
