@@ -132,7 +132,7 @@ and start it. It looks for an installed Python 3.10 – 3.13 (if none is found, 
 
 ### LINUX (tested with Debian 12 and 13 on x86_64 and with Debian 13 on the Raspberry Pi 5)
 
-Download the setup tool
+Download the setup tool (**Standard**)
 [`cohi_setup.py`](https://raw.githubusercontent.com/hermy-sf/COHIWizard/cohiwizard_v2.3/sources/cohi_setup.py)
 and start it with the system Python (3.10 – 3.13):
 
@@ -141,7 +141,18 @@ wget https://raw.githubusercontent.com/hermy-sf/COHIWizard/cohiwizard_v2.3/sourc
 python3 cohi_setup.py
 ```
 
-The tool asks for the installation directory (default `~/COHIWizard`), creates the virtual
+##### Installation of COHIWizard and its dependencies from several different Git repositories; makes it easier to install multiple different forks and test environments 
+
+Download the setup tool for Early Users and Developers
+[`cohi_setup_multirepo.py`](https://raw.githubusercontent.com/radiolab81/COHIWizard/cohiwizard_v2.3/sources/cohi_setup_multirepo.py)
+and start it with the system Python (3.10 – 3.13):
+
+```bash
+wget https://raw.githubusercontent.com/radiolab81/COHIWizard/cohiwizard_v2.3/sources/cohi_setup_multirepo.py
+python3 cohi_setup_multirepo.py
+```
+
+Both tools asks for the installation directory (default `~/COHIWizard`), creates the virtual
 environment, installs the Python packages and opens the setup window. Missing system packages
 (python3-venv, ffmpeg, osmo-fl2k, udev rules for the FL2K dongle and the ADALM2000) are installed with
 apt after a query (root rights via sudo or pkexec). For the drivers `smisdr_raw` and
