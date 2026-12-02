@@ -39,6 +39,8 @@ output stage (`sinks.py`) instead of the STEMLAB socket. Consequences:
 
 ## Settings in the Configuration dialog
 
+![cfgdlg](./images/cfgdlg_smiparlio.png)
+
 All options below can be set with the mouse: the **Configuration** button of the main window opens a
 dialog with the group **smiSDR / parlioSDR settings** (collapsed; the check mark expands it; it exists if
 these drivers are installed). Every change is checked with the rules of the drivers and saved into
