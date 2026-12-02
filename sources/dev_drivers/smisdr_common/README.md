@@ -37,9 +37,38 @@ output stage (`sinks.py`) instead of the STEMLAB socket. Consequences:
   output stage sends silence, so that DAC / DUC never hold the last value (an unmodulated carrier)
 * the log lines of the inherited code say `[stemlab_universal]`
 
+## Settings in the Configuration dialog
+
+All options below can be set with the mouse: the **Configuration** button of the main window opens a
+dialog with the group **smiSDR / parlioSDR settings** (collapsed; the check mark expands it; it exists if
+these drivers are installed). Every change is checked with the rules of the drivers and saved into
+`config_wizard.yaml` about half a second later - there is no save button, and the status line shows
+*saved*, a warning, or why a value was *not saved*. The drivers read the file when a play starts, so a
+change applies with the next Play, without a restart. Entries of the file that the dialog does not know
+stay as they are; invalid entries are named and shown with their default until a value is changed.
+
+| in the dialog | key |
+|---|---|
+| Address | `smisdr_host` (empty = the IP address of the network device) |
+| Data port / Control port (0 = off) | `smisdr_data_port`, `smisdr_control_port` |
+| switch the parlioSDR mode automatically | `smisdr_mode_switch` |
+| I/Q mode DUC (auto / soft DUC / FPGA) | `smisdr_iq_dsp` |
+| Soft DUC width / offset / gain / more commands | `smisdr_duc_commands` (the controls make the `duc ...` commands; commands they cannot show are kept in *More commands*) |
+| DUC clock | `smisdr_iq_ref_clock` |
+| RAW sample rate / DAC width | `smisdr_sample_rate`, `smisdr_format` |
+| offset binary / peak limiter | `smisdr_offset`, `smisdr_limiter` |
+| Upconverter (with Browse) | `smisdr_upconverter_path`; the dialog says whether the tool is found |
+
+The IP address field of this dialog belongs to **all** network devices (STEMLAB, smiSDR, parlioSDR), which is
+why the group is called *Network device* now. With **Address** you give the smiSDR / parlioSDR an address of its
+own, so that the field does not have to be changed when you switch between a STEMLAB and a smiSDR / parlioSDR.
+Controls that cannot work in the current situation are disabled (no control port: no mode switching; mode
+*FPGA*: no soft DUC settings).
+
 ## Settings (`config_wizard.yaml`, all optional)
 
 ```yaml
+smisdr_host: ""                   # address of the device; empty = the IP address of the Player tab
 smisdr_data_port: 1234            # TCP data port
 smisdr_control_port: 5000         # TCP control port; 0 / off: nothing is sent to it
 smisdr_iq_ref_clock: 50000000     # *_iq*: DUC reference clock (limits the usable frequency)

@@ -75,6 +75,10 @@ In this context the following new feature appear:
   parlioSDR the driver switches the operating mode on the control port by itself. A peak limiter
   protects the DAC stage against overload by the AVC.
 
+- **smiSDR / parlioSDR settings in the Configuration dialog:** the options of these drivers can be set
+  with the mouse (address, ports, operating mode, soft DUC, RAW format, offset, limiter, upconverter) and are
+  saved into `config_wizard.yaml`; see `sources/dev_drivers/smisdr_common/README.md`.
+
 - **New GUI appearance of the Player** with universal drivers, audio modulator, audio station lists
   and a mixer slider for the level of the audio carriers.
 - **Station lists as extended m3u:** besides the csv format, one m3u file can hold all stations
