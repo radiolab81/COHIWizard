@@ -15,7 +15,7 @@ the corresponding dialog widgets are then hidden.
 """
 import logging
 
-from PyQt5 import QtWidgets
+from PyQt5 import QtCore, QtWidgets
 from core.config_dialog import Ui_ConfigDialog
 
 # widgets that may be moved from the skins into the dialog
@@ -42,6 +42,7 @@ class ConfigDialog(QtWidgets.QDialog):
         self.ui.setupUi(self)
         self.ui.buttonBox_cfg.rejected.connect(self.close)
         self.attached = []
+        self._collapsed_size = None
         self.smisdr_panel = self._add_smisdr_panel()
 
     def _add_smisdr_panel(self):
@@ -57,7 +58,54 @@ class ConfigDialog(QtWidgets.QDialog):
             logging.getLogger(__name__).exception("smiSDR / parlioSDR settings are not available")
             return None
         self.ui.verticalLayout_cfg.insertWidget(1, panel)
+        panel.toggled.connect(self._on_smisdr_toggled)
         return panel
+
+    EXPANDED_MIN_WIDTH = 840
+
+    def _on_smisdr_toggled(self, expanded):
+        """enlarge the dialog while the smiSDR / parlioSDR settings are shown and restore the
+        original size when they are hidden again"""
+        if expanded:
+            self.layout().activate()
+            width = max(self.width(), self.EXPANDED_MIN_WIDTH)
+            height = max(self.height(), self.sizeHint().height())
+            self.resize(width, height)
+            self._center_over_parent()
+        else:
+            size = self._collapsed_size
+            # the layout shrinks only after the panel content is hidden; resize afterwards
+            self._restore_size(size)
+            QtCore.QTimer.singleShot(0, lambda: self._restore_size(size))
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        # remember the size of the collapsed dialog (user may have changed it)
+        if self.smisdr_panel is not None and not self.smisdr_panel.isChecked():
+            self._collapsed_size = self.size()
+
+    def _restore_size(self, size):
+        if size is not None and self.size() == size:
+            return
+        self.layout().invalidate()
+        self.layout().activate()
+        self.resize(size if size is not None else self.minimumSizeHint())
+        self._center_over_parent()
+
+    def _center_over_parent(self):
+        """center the dialog over the main window (or the screen if there is no parent)"""
+        parent = self.parentWidget()
+        window = parent.window() if parent is not None else None
+        if window is not None and window.isVisible():
+            center = window.frameGeometry().center()
+        else:
+            screen = self.screen() if hasattr(self, "screen") else None
+            if screen is None:
+                return
+            center = screen.availableGeometry().center()
+        frame = self.frameGeometry()
+        frame.moveCenter(center)
+        self.move(frame.topLeft())
 
     def attach_to(self, gui):
         """give gui the dialog widgets which the skin does not have itself
